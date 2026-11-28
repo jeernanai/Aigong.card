@@ -1,217 +1,393 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ai gong - ถอนเงินบาท & โอนเงิน (Off-Ramp)</title>
+  <title>ai gong — Send & Off-Ramp</title>
   <style>
     :root {
-      --bg-main: #0b0e11;
-      --bg-card: #161a1e;
-      --bg-elevated: #1e2329;
+      --bg-outer: #07090b;
+      --bg-app: #0d1015;
+      --bg-surface: #151921;
+      --bg-elevated: #1d232e;
       --gold: #f0b90b;
-      --gold-light: #fcd535;
-      --text-main: #eaecef;
-      --text-muted: #848e9c;
+      --gold-bright: #ffd644;
+      --text: #f5f7fa;
+      --muted: #8a94a6;
       --green: #0ecb81;
       --red: #f6465d;
-      --border: #2b3139;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); padding-bottom: 85px; }
-
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 50;
-    }
-    .brand { font-size: 20px; font-weight: 800; color: var(--gold); }
-    .rate-pill {
-      background: rgba(14, 203, 129, 0.14); border: 1px solid var(--green);
-      color: var(--green); font-size: 12px; font-weight: 700;
-      padding: 5px 12px; border-radius: 20px;
+      --line: rgba(255, 255, 255, 0.08);
+      --gold-line: rgba(240, 185, 11, 0.35);
     }
 
-    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
-
-    .swap-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; margin-bottom: 14px;
-    }
-    .box-label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
-    .box-field {
-      background: var(--bg-elevated); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .num-input {
-      background: transparent; border: none; color: #fff;
-      font-size: 22px; font-weight: 800; width: 65%; outline: none;
-    }
-    .asset-badge {
-      background: var(--bg-card); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 10px; font-weight: 700; font-size: 13px; color: var(--gold);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .bank-select {
-      width: 100%; background: var(--bg-elevated); border: 1px solid var(--border);
-      color: var(--text-main); padding: 11px 12px; border-radius: 10px;
-      font-size: 13px; margin-bottom: 12px; outline: none;
+    body {
+      background: var(--bg-outer);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
     }
 
-    .info-row {
-      display: flex; justify-content: space-between; font-size: 12px;
-      color: var(--text-muted); padding: 6px 2px;
-    }
-    .info-row strong { color: var(--text-main); }
-
-    .btn-continue {
-      width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light));
-      color: #000; border: none; padding: 14px; border-radius: 12px;
-      font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 8px;
-    }
-
-    .p2p-banner {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
-      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-    }
-    .free-tag {
-      background: rgba(246, 70, 93, 0.16); color: #ff7a8c; border: 1px solid #f6465d;
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-app);
+      min-height: 100vh;
+      padding-bottom: 105px;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
     }
 
-    .section-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
-    .recipient-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(13, 16, 21, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .brand-pill {
+      background: #1d170c;
+      border: 1px solid var(--gold-line);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 20px;
+    }
+
+    .wrap {
+      padding: 16px 18px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
       cursor: pointer;
     }
-    .avatar {
-      width: 40px; height: 40px; border-radius: 50%; background: var(--gold);
-      color: #000; font-weight: 800; display: flex; align-items: center; justify-content: center;
+
+    .mode-card.active {
+      background: linear-gradient(135deg, rgba(240, 185, 11, 0.16), var(--bg-surface));
+      border-color: var(--gold-line);
     }
 
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--bg-card); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 12px; z-index: 50;
+    .mode-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 3px;
     }
-    .nav-item {
-      text-align: center; text-decoration: none; color: var(--text-muted);
-      font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+
+    .mode-sub {
+      font-size: 11px;
+      color: var(--muted);
     }
-    .nav-item.active { color: var(--gold); font-weight: 700; }
-    .nav-icon { font-size: 18px; }
+
+    .form-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    .field-label:first-child {
+      margin-top: 0;
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .summary-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      font-size: 12px;
+    }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      color: var(--muted);
+    }
+
+    .sum-row strong {
+      color: var(--text);
+    }
+
+    .btn-gold {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b0d10;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sec-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .history-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 4px 16px;
+    }
+
+    .h-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .h-item:last-child {
+      border-bottom: none;
+    }
+
+    .h-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .h-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .h-amt {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .dock-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .dock {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 408px;
+      background: rgba(24, 29, 38, 0.95);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 32px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .dock-item {
+      text-decoration: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 7px 4px;
+      border-radius: 26px;
+      font-size: 11px;
+      font-weight: 600;
+      gap: 3px;
+    }
+
+    .dock-item.active {
+      background: rgba(240, 185, 11, 0.15);
+      color: var(--gold-bright);
+    }
   </style>
 </head>
 <body>
+  <div class="app">
+    <header class="top">
+      <div class="title">Send & Off-Ramp</div>
+      <div class="brand-pill">ai gong PAY</div>
+    </header>
 
-  <div class="topbar">
-    <div class="brand">ai gong Send</div>
-    <div class="rate-pill">1 USDT = 33.7468 THB</div>
+    <main class="wrap">
+      <div class="mode-switch">
+        <div class="mode-card active" id="cardCryptoOut" onclick="setOutMode('crypto')">
+          <div class="mode-title">Crypto Transfer</div>
+          <div class="mode-sub">Send USDT / USDC on-chain</div>
+        </div>
+        <div class="mode-card" id="cardBankOut" onclick="setOutMode('bank')">
+          <div class="mode-title">Bank Off-Ramp</div>
+          <div class="mode-sub">Convert to USD / AED / THB</div>
+        </div>
+      </div>
+
+      <div class="form-box">
+        <label class="field-label" id="destLabel">Recipient Wallet Address</label>
+        <input type="text" id="destInput" class="field-input" placeholder="Paste TRC20 / ERC20 address" />
+
+        <label class="field-label" id="netLabel">Network</label>
+        <select id="netSelect" class="field-select" onchange="updateSummary()">
+          <option value="TRC20 (Fee: $1.00)">TRC20 (Fee: $1.00)</option>
+          <option value="ERC20 (Fee: $2.50)">ERC20 (Fee: $2.50)</option>
+          <option value="Polygon (Fee: $0.50)">Polygon (Fee: $0.50)</option>
+        </select>
+
+        <label class="field-label">Amount (USDT)</label>
+        <input type="number" id="sendAmt" class="field-input" value="100" oninput="updateSummary()" />
+
+        <div class="summary-box">
+          <div class="sum-row"><span>Network / Processing Fee</span><strong id="feeVal">$1.00</strong></div>
+          <div class="sum-row"><span>Estimated Settlement</span><strong style="color:var(--gold-bright);" id="settleVal">99.00 USDT</strong></div>
+        </div>
+
+        <button class="btn-gold" id="sendBtn" onclick="submitSend()">Confirm Crypto Transfer</button>
+      </div>
+
+      <div class="sec-title">Recent Transfers</div>
+      <div class="history-box" id="historyList">
+        <div class="h-item">
+          <div>
+            <div class="h-title">USDT Withdrawal • TRC20</div>
+            <div class="h-sub">2026-11-28 09:40 • Completed</div>
+          </div>
+          <div class="h-amt">-150.00 USDT</div>
+        </div>
+      </div>
+    </main>
+
+    <div class="dock-wrap">
+      <nav class="dock">
+        <a href="card.html" class="dock-item"><span>💳</span><span>Card</span></a>
+        <a href="buy-crypto.html" class="dock-item"><span>➕</span><span>Assets</span></a>
+        <a href="off-ramp.html" class="dock-item active"><span>↗️</span><span>Send</span></a>
+        <a href="affiliate.html" class="dock-item"><span>🎁</span><span>Referral</span></a>
+      </nav>
+    </div>
   </div>
-
-  <div class="container">
-    <div class="swap-card">
-      <div class="box-label">
-        <span>จำนวนเหรียญที่ส่ง (You send)</span>
-        <span>คงเหลือ: <strong id="availUsdt">250.00</strong> USDT</span>
-      </div>
-      <div class="box-field">
-        <input type="number" id="sendAmount" class="num-input" value="100" oninput="calculateThb()" />
-        <div class="asset-badge">🪙 USDT</div>
-      </div>
-
-      <div class="box-label">
-        <span>ยอดเงินบาทที่ผู้รับได้ (Recipient gets)</span>
-        <span style="color:var(--green);">โอนเข้าบัญชีธนาคารไทย</span>
-      </div>
-      <div class="box-field">
-        <input type="text" id="receiveThb" class="num-input" value="3,374.68" readonly style="color:var(--green);" />
-        <div class="asset-badge">🇹🇭 THB</div>
-      </div>
-
-      <select id="bankAccount" class="bank-select">
-        <option value="KBANK">ธนาคารกสิกรไทย (KBANK) •••• 8821</option>
-        <option value="SCB">ธนาคารไทยพาณิชย์ (SCB) •••• 4019</option>
-        <option value="BBL">ธนาคารกรุงเทพ (BBL) •••• 1150</option>
-        <option value="PROMPTPAY">พร้อมเพย์ (PromptPay)</option>
-      </select>
-
-      <div class="info-row">
-        <span>เวลาที่เงินเข้า (Arrives)</span>
-        <strong>โดยทั่วไปภายใน 10 นาที</strong>
-      </div>
-      <div class="info-row">
-        <span>ค่าธรรมเนียมการแปลง/โอน</span>
-        <strong style="color:var(--green);">0.00 USDT (รวมในเรทแล้ว)</strong>
-      </div>
-
-      <button class="btn-continue" onclick="submitOffRamp()">ดำเนินการถอนเงินบาท (Continue)</button>
-    </div>
-
-    <div class="p2p-banner" onclick="alert('โอนเหรียญให้สมาชิก ai gong ด้วยกันได้ฟรี ไม่มีค่าธรรมเนียม!')">
-      <div style="font-size:13px; font-weight:700;">ส่งให้สมาชิก ai gong (Internal Transfer)</div>
-      <span class="free-tag">No fees • ฟรี</span>
-    </div>
-
-    <div class="section-title">ผู้รับล่าสุด (Recent recipients)</div>
-    <div class="recipient-card" onclick="selectRecipient('Kasikornbank •••• 8821')">
-      <div class="avatar">A</div>
-      <div>
-        <div style="font-size:13px; font-weight:700;">AI GONG MEMBER</div>
-        <div style="font-size:11px; color:var(--text-muted);">Kasikornbank •••• 8821</div>
-      </div>
-    </div>
-  </div>
-
-  <nav class="bottom-nav">
-    <a href="card.html" class="nav-item">
-      <span class="nav-icon">💳</span>
-      <span>บัตร (Card)</span>
-    </a>
-    <a href="buy-crypto.html" class="nav-item">
-      <span class="nav-icon">➕</span>
-      <span>เติม/ซื้อคริปโต</span>
-    </a>
-    <a href="off-ramp.html" class="nav-item active">
-      <span class="nav-icon">💸</span>
-      <span>ถอนเงินบาท</span>
-    </a>
-    <a href="affiliate.html" class="nav-item">
-      <span class="nav-icon">🎁</span>
-      <span>แนะนำเพื่อน</span>
-    </a>
-  </nav>
 
   <script>
-    const RATE = 33.7468;
-    let avail = 250.00;
+    let outMode = 'crypto';
 
-    function calculateThb() {
-      const amt = parseFloat(document.getElementById('sendAmount').value) || 0;
-      const thb = amt * RATE;
-      document.getElementById('receiveThb').value = thb.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
+    function setOutMode(mode) {
+      outMode = mode;
+      document.getElementById('cardCryptoOut').classList.toggle('active', mode === 'crypto');
+      document.getElementById('cardBankOut').classList.toggle('active', mode === 'bank');
+      const netSel = document.getElementById('netSelect');
+
+      if (mode === 'crypto') {
+        document.getElementById('destLabel').textContent = 'Recipient Wallet Address';
+        document.getElementById('destInput').placeholder = 'Paste TRC20 / ERC20 address';
+        document.getElementById('netLabel').textContent = 'Network';
+        netSel.innerHTML = `
+          <option value="TRC20 (Fee: $1.00)">TRC20 (Fee: $1.00)</option>
+          <option value="ERC20 (Fee: $2.50)">ERC20 (Fee: $2.50)</option>
+          <option value="Polygon (Fee: $0.50)">Polygon (Fee: $0.50)</option>
+        `;
+        document.getElementById('sendBtn').textContent = 'Confirm Crypto Transfer';
+      } else {
+        document.getElementById('destLabel').textContent = 'Bank Account / IBAN';
+        document.getElementById('destInput').placeholder = 'Enter IBAN or Bank Account Number';
+        document.getElementById('netLabel').textContent = 'Payout Currency';
+        netSel.innerHTML = `
+          <option value="USD Wire (Fee: $5.00)">USD Wire (Fee: $5.00)</option>
+          <option value="AED Transfer (Fee: $3.00)">AED Transfer (Fee: $3.00)</option>
+          <option value="THB Transfer (Fee: $2.00)">THB Transfer (Fee: $2.00)</option>
+        `;
+        document.getElementById('sendBtn').textContent = 'Confirm Bank Off-Ramp';
+      }
+      updateSummary();
     }
 
-    function selectRecipient(info) {
-      alert('เลือกบัญชีปลายทาง: ' + info + ' เรียบร้อยแล้ว');
+    function updateSummary() {
+      const amt = parseFloat(document.getElementById('sendAmt').value) || 0;
+      const netText = document.getElementById('netSelect').value;
+      const match = netText.match(/Fee: \$([0-9.]+)/);
+      const fee = match ? parseFloat(match[1]) : 1;
+      const netReceive = Math.max(0, amt - fee);
+      document.getElementById('feeVal').textContent = '$' + fee.toFixed(2);
+      document.getElementById('settleVal').textContent = netReceive.toFixed(2) + (outMode === 'crypto' ? ' USDT' : ' USD eq.');
     }
 
-    function submitOffRamp() {
-      const amt = parseFloat(document.getElementById('sendAmount').value) || 0;
-      if (amt <= 0) return alert('กรุณาระบุจำนวน USDT ที่ต้องการถอน');
-      if (amt > avail) return alert('ยอด USDT คงเหลือไม่เพียงพอ');
-      const thbText = document.getElementById('receiveThb').value;
-      const bank = document.getElementById('bankAccount').value;
-      avail -= amt;
-      document.getElementById('availUsdt').textContent = avail.toFixed(2);
-      alert('ส่งคำขอถอน ' + amt.toFixed(2) + ' USDT เป็นเงิน ' + thbText + ' บาท เข้า ' + bank + ' เรียบร้อยแล้ว!');
+    function submitSend() {
+      const amt = parseFloat(document.getElementById('sendAmt').value) || 0;
+      if (amt <= 0) return;
+      const label = outMode === 'crypto' ? 'Crypto Transfer' : 'Bank Off-Ramp';
+      const box = document.getElementById('historyList');
+      const div = document.createElement('div');
+      div.className = 'h-item';
+      div.innerHTML = `
+        <div>
+          <div class="h-title">${label} • ${document.getElementById('netSelect').value.split(' (')[0]}</div>
+          <div class="h-sub">Just now • Processing</div>
+        </div>
+        <div class="h-amt">-${amt.toFixed(2)} USDT</div>
+      `;
+      box.prepend(div);
+      alert(`${label} of ${amt.toFixed(2)} USDT submitted!`);
     }
+
+    updateSummary();
   </script>
 </body>
 </html>
