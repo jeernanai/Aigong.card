@@ -128,54 +128,6 @@
       z-index: 3;
     }
 
-    .mask-num-bar {
-      position: absolute;
-      left: 11%;
-      right: 11%;
-      top: 57%;
-      height: 15%;
-      background: rgba(11, 13, 18, 0.92);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(240, 185, 11, 0.35);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "Courier New", monospace;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--gold-bright);
-      z-index: 2;
-      transition: opacity 0.2s;
-    }
-
-    .mask-cvv-box {
-      position: absolute;
-      left: 44.5%;
-      top: 76.5%;
-      width: 13%;
-      height: 11%;
-      background: rgba(11, 13, 18, 0.94);
-      border: 1px solid rgba(240, 185, 11, 0.35);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "Courier New", monospace;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      z-index: 2;
-      transition: opacity 0.2s;
-    }
-
-    .revealed .mask-num-bar,
-    .revealed .mask-cvv-box {
-      opacity: 0;
-      pointer-events: none;
-    }
-
     .freeze-layer {
       position: absolute;
       inset: 0;
@@ -492,8 +444,6 @@
     <main class="wrap">
       <div class="card-box" id="cardVisual">
         <div class="badge" id="cardStatus">VIRTUAL • ACTIVE</div>
-        <div class="mask-num-bar">8888 •••• •••• 8888</div>
-        <div class="mask-cvv-box">•••</div>
 
         <div class="freeze-layer" id="freezeLayer">
           <div style="font-size:26px;">❄️</div>
@@ -627,7 +577,6 @@
 
     function toggleDetails() {
       shown = !shown;
-      document.getElementById('cardVisual').classList.toggle('revealed', shown);
       document.getElementById('detailDrawer').classList.toggle('open', shown);
       document.getElementById('viewText').textContent = shown ? 'Hide' : 'View';
     }
