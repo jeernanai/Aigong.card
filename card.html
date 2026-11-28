@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ai gong Card - ศูนย์จัดการบัตรคริปโต</title>
+  <style>
+    :root {
+      --bg-main: #0b0e11;
+      --bg-card: #161a1e;
+      --bg-elevated: #1e2329;
+      --gold: #f0b90b;
+      --gold-light: #fcd535;
+      --text-main: #eaecef;
+      --text-muted: #848e9c;
+      --green: #0ecb81;
+      --red: #f6465d;
+      --border: #2b3139;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); padding-bottom: 85px; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { font-size: 20px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
+    .badge-new {
+      background: linear-gradient(135deg, var(--gold), #d99b00); color: #000;
+      font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 20px; border: none; cursor: pointer;
+    }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+    .card-wrapper {
+      position: relative; width: 100%; aspect-ratio: 1.586 / 1;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 12px 30px rgba(240, 185, 11, 0.2);
+      border: 1px solid rgba(240, 185, 11, 0.45);
+      background: linear-gradient(135deg, #1a150c, #000000);
+      margin-bottom: 18px;
+    }
+    .card-wrapper img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .card-status-tag {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(11, 14, 17, 0.85); border: 1px solid var(--gold);
+      color: var(--gold); font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 12px; backdrop-filter: blur(4px);
+    }
+    .card-frozen-overlay {
+      position: absolute; inset: 0; background: rgba(11, 14, 17, 0.78);
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      backdrop-filter: blur(3px); color: #fff; font-weight: 700; gap: 6px;
+    }
+    .card-frozen-overlay.active { display: flex; }
+
+    .balance-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .balance-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .balance-amount { font-size: 24px; font-weight: 800; color: #fff; }
+    .btn-topup {
+      background: var(--gold); color: #000; border: none;
+      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+
+    .actions-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px;
+    }
+    .action-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer;
+      transition: 0.2s;
+    }
+    .action-item:active { transform: scale(0.96); border-color: var(--gold); }
+    .action-icon {
+      width: 38px; height: 38px; margin: 0 auto 6px; border-radius: 50%;
+      background: var(--bg-elevated); display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: var(--gold);
+    }
+    .action-text { font-size: 12px; color: var(--text-main); font-weight: 500; }
+
+    .details-panel {
+      display: none; background: var(--bg-card); border: 1px solid var(--gold);
+      border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 13px;
+    }
+    .details-panel.open { display: block; }
+    .detail-row {
+      display: flex; justify-content: space-between; padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .copy-btn {
+      background: var(--bg-elevated); color: var(--gold); border: 1px solid var(--gold);
+      padding: 2px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; margin-left: 8px;
+    }
+
+    .wallet-pay-btn {
+      width: 100%; background: #1e2329; color: #fff; border: 1px solid var(--border);
+      padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-bottom: 18px; cursor: pointer;
+    }
+
+    .order-card-box {
+      background: linear-gradient(135deg, #231c0d, #161a1e);
+      border: 1px solid rgba(240, 185, 11, 0.4);
+      border-radius: 14px; padding: 16px; margin-bottom: 18px;
+    }
+    .order-title { font-size: 15px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+    .order-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px; }
+    .btn-order {
+      width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      color: #000; border: none; padding: 12px; border-radius: 10px;
+      font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+
+    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    .tx-list { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 6px 14px; }
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-name { font-size: 14px; font-weight: 600; }
+    .tx-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .tx-amount { font-size: 14px; font-weight: 700; text-align: right; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card); border: 1px solid var(--gold); border-radius: 16px;
+      width: 100%; max-width: 380px; padding: 20px;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; color: var(--gold); margin-bottom: 10px; }
+    .modal-input {
+      width: 100%; background: var(--bg-elevated); border: 1px solid var(--border);
+      color: #fff; padding: 12px; border-radius: 10px; font-size: 15px; margin: 10px 0 14px;
+    }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-cancel {
+      flex: 1; background: var(--bg-elevated); color: #fff; border: none;
+      padding: 11px; border-radius: 10px; font-weight: 600; cursor: pointer;
+    }
+    .btn-confirm {
+      flex: 1; background: var(--gold); color: #000; border: none;
+      padding: 11px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--bg-card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 12px; z-index: 50;
+    }
+    .nav-item {
+      text-align: center; text-decoration: none; color: var(--text-muted);
+      font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .nav-item.active { color: var(--gold); font-weight: 700; }
+    .nav-icon { font-size: 18px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">ai gong Card</div>
+    <button class="badge-new" onclick="openOrderModal()">+ เปิดบัตรใหม่ ($10)</button>
+  </div>
+
+  <div class="container">
+    <div class="card-wrapper">
+      <img src="card-bg.png" alt="ai gong Virtual Card" onerror="this.style.display='none'" />
+      <div class="card-status-tag" id="cardStatusBadge">ACTIVE • VIRTUAL</div>
+      <div class="card-frozen-overlay" id="frozenOverlay">
+        <div style="font-size: 28px;">❄️</div>
+        <div>บัตรถูกอายัดชั่วคราว (Frozen)</div>
+      </div>
+    </div>
+
+    <div class="balance-box">
+      <div>
+        <div class="balance-label">ยอดเงินคงเหลือในบัตร (Card Balance)</div>
+        <div class="balance-amount">$<span id="cardBalance">250.00</span> <span style="font-size:13px; color:var(--text-muted);">USDT</span></div>
+      </div>
+      <button class="btn-topup" onclick="openTopupModal()">+ เติมเงิน</button>
+    </div>
+
+    <div class="actions-grid">
+      <div class="action-item" onclick="toggleDetails()">
+        <div class="action-icon">👁️</div>
+        <div class="action-text" id="viewBtnText">ดูเลขบัตร</div>
+      </div>
+      <div class="action-item" onclick="toggleFreeze()">
+        <div class="action-icon">❄️</div>
+        <div class="action-text" id="freezeBtnText">อายัดบัตร</div>
+      </div>
+      <div class="action-item" onclick="openLimitModal()">
+        <div class="action-icon">🎚️</div>
+        <div class="action-text">วงเงินบัตร</div>
+      </div>
+      <div class="action-item" onclick="alert('ตั้งค่าความปลอดภัย 3DS และ PIN เรียบร้อย')">
+        <div class="action-icon">⚙️</div>
+        <div class="action-text">ตั้งค่า</div>
+      </div>
+    </div>
+
+    <div class="details-panel" id="detailsPanel">
+      <div class="detail-row">
+        <span style="color:var(--text-muted);">หมายเลขบัตร (Card Number)</span>
+        <span><strong>4532 8819 2048 8888</strong> <button class="copy-btn" onclick="copyText('4532881920488888')">คัดลอก</button></span>
+      </div>
+      <div class="detail-row">
+        <span style="color:var(--text-muted);">วันหมดอายุ (Valid Thru)</span>
+        <span><strong>12/30</strong></span>
+      </div>
+      <div class="detail-row">
+        <span style="color:var(--text-muted);">รหัสหลังบัตร (CVV)</span>
+        <span><strong>888</strong> <button class="copy-btn" onclick="copyText('888')">คัดลอก</button></span>
+      </div>
+      <div class="detail-row">
+        <span style="color:var(--text-muted);">ชื่อผู้ถือบัตร (Cardholder)</span>
+        <span><strong>AI GONG MEMBER</strong></span>
+      </div>
+    </div>
+
+    <button class="wallet-pay-btn" onclick="alert('พร้อมเพิ่มบัตรเข้า Apple Pay / Google Wallet สำหรับแตะจ่าย NFC')">
+      <span>💳</span> เพิ่มไปยังกระเป๋าสตางค์ (Apple Pay / Google Wallet)
+    </button>
+
+    <div class="order-card-box">
+      <div class="order-title">สมัครบัตรเสมือน ai gong Virtual Card</div>
+      <div class="order-desc">
+        ออกบัตรทันทีไม่ต้องรอจัดส่ง ผูกจ่ายออนไลน์และแตะจ่ายได้ทั่วโลก ค่าธรรมเนียมออกบัตรเพียง <strong>$10.00 USDT</strong> (ชำระครั้งเดียว)
+      </div>
+      <button class="btn-order" onclick="openOrderModal()">ชำระ $10 เพื่อเปิดบัตร Virtual Card ใหม่</button>
+    </div>
+
+    <div class="section-title">ประวัติการใช้จ่ายผ่านบัตรล่าสุด</div>
+    <div class="tx-list" id="txList">
+      <div class="tx-item">
+        <div>
+          <div class="tx-name">เติมเงินเข้าบัตร (Top-Up USDT)</div>
+          <div class="tx-date">28 พ.ย. 2026 • สำเร็จ</div>
+        </div>
+        <div class="tx-amount" style="color:var(--green);">+250.00 USDT</div>
+      </div>
+      <div class="tx-item">
+        <div>
+          <div class="tx-name">ค่าธรรมเนียมเปิดบัตร Virtual Card</div>
+          <div class="tx-date">28 พ.ย. 2026 • สำเร็จ</div>
+        </div>
+        <div class="tx-amount" style="color:var(--red);">-10.00 USDT</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="topupModal">
+    <div class="modal-box">
+      <div class="modal-title">เติมเงินเข้าบัตร ai gong Card</div>
+      <div style="font-size:12px; color:var(--text-muted);">ระบุจำนวน USDT ที่ต้องการโอนจากกระเป๋าหลักเข้าบัตร</div>
+      <input type="number" id="topupInput" class="modal-input" placeholder="เช่น 50" value="50" />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModals()">ยกเลิก</button>
+        <button class="btn-confirm" onclick="confirmTopup()">ยืนยันเติมเงิน</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="limitModal">
+    <div class="modal-box">
+      <div class="modal-title">ตั้งวงเงินใช้จ่ายสูงสุดต่อวัน</div>
+      <div style="font-size:12px; color:var(--text-muted);">วงเงินปัจจุบัน: $<span id="currentLimitText">1,000</span> USDT / วัน</div>
+      <input type="number" id="limitInput" class="modal-input" value="1000" />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModals()">ยกเลิก</button>
+        <button class="btn-confirm" onclick="confirmLimit()">บันทึกวงเงิน</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal-box">
+      <div class="modal-title">ยืนยันการออกบัตร Virtual Card</div>
+      <div style="font-size:13px; color:var(--text-main); line-height:1.6; margin-bottom:12px;">
+        • ประเภทบัตร: <strong>ai gong VISA Virtual</strong><br/>
+        • ค่าธรรมเนียมออกบัตร: <strong style="color:var(--gold);">$10.00 USDT</strong><br/>
+        • สถานะ: ออกเลขบัตร 16 หลักทันทีหลังชำระเงิน
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModals()">ยกเลิก</button>
+        <button class="btn-confirm" onclick="confirmOrderCard()">ชำระ $10 ทันที</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="card.html" class="nav-item active">
+      <span class="nav-icon">💳</span>
+      <span>บัตร (Card)</span>
+    </a>
+    <a href="buy-crypto.html" class="nav-item">
+      <span class="nav-icon">➕</span>
+      <span>เติม/ซื้อคริปโต</span>
+    </a>
+    <a href="off-ramp.html" class="nav-item">
+      <span class="nav-icon">💸</span>
+      <span>ถอนเงินบาท</span>
+    </a>
+    <a href="affiliate.html" class="nav-item">
+      <span class="nav-icon">🎁</span>
+      <span>แนะนำเพื่อน</span>
+    </a>
+  </nav>
+
+  <script>
+    let isFrozen = false;
+    let balance = 250.00;
+
+    function toggleDetails() {
+      const panel = document.getElementById('detailsPanel');
+      const btnText = document.getElementById('viewBtnText');
+      panel.classList.toggle('open');
+      btnText.textContent = panel.classList.contains('open') ? 'ซ่อนเลขบัตร' : 'ดูเลขบัตร';
+    }
+
+    function toggleFreeze() {
+      isFrozen = !isFrozen;
+      const overlay = document.getElementById('frozenOverlay');
+      const badge = document.getElementById('cardStatusBadge');
+      const btnText = document.getElementById('freezeBtnText');
+      if (isFrozen) {
+        overlay.classList.add('active');
+        badge.textContent = 'FROZEN • อายัดชั่วคราว';
+        badge.style.color = '#f6465d';
+        btnText.textContent = 'ปลดอายัด';
+      } else {
+        overlay.classList.remove('active');
+        badge.textContent = 'ACTIVE • VIRTUAL';
+        badge.style.color = '#f0b90b';
+        btnText.textContent = 'อายัดบัตร';
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+      alert('คัดลอกข้อมูล: ' + text + ' เรียบร้อยแล้ว');
+    }
+
+    function openTopupModal() { document.getElementById('topupModal').classList.add('open'); }
+    function openLimitModal() { document.getElementById('limitModal').classList.add('open'); }
+    function openOrderModal() { document.getElementById('orderModal').classList.add('open'); }
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    }
+
+    function confirmTopup() {
+      const amt = parseFloat(document.getElementById('topupInput').value);
+      if (amt > 0) {
+        balance += amt;
+        document.getElementById('cardBalance').textContent = balance.toFixed(2);
+        addTx('เติมเงินเข้าบัตร (Top-Up USDT)', '+' + amt.toFixed(2) + ' USDT', '#0ecb81');
+      }
+      closeModals();
+    }
+
+    function confirmLimit() {
+      const lim = parseFloat(document.getElementById('limitInput').value);
+      if (lim > 0) {
+        document.getElementById('currentLimitText').textContent = lim.toLocaleString();
+        alert('อัปเดตวงเงินใช้จ่ายสูงสุดเป็น $' + lim.toLocaleString() + ' USDT/วัน เรียบร้อย');
+      }
+      closeModals();
+    }
+
+    function confirmOrderCard() {
+      addTx('สั่งออกบัตร Virtual Card ใบใหม่', '-10.00 USDT', '#f6465d');
+      alert('ชำระ $10.00 USDT สำเร็จ! ระบบออกบัตร ai gong Virtual Card เรียบร้อยแล้ว');
+      closeModals();
+    }
+
+    function addTx(title, amountText, color) {
+      const list = document.getElementById('txList');
+      const item = document.createElement('div');
+      item.className = 'tx-item';
+      item.innerHTML = `
+        <div>
+          <div class="tx-name">${title}</div>
+          <div class="tx-date">เมื่อสักครู่ • สำเร็จ</div>
+        </div>
+        <div class="tx-amount" style="color:${color};">${amountText}</div>
+      `;
+      list.prepend(item);
+    }
+  </script>
+</body>
+</html>
