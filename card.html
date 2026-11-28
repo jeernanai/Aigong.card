@@ -1,403 +1,735 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ai gong Card - ศูนย์จัดการบัตรคริปโต</title>
+  <title>ai gong — Virtual Crypto Card</title>
   <style>
     :root {
-      --bg-main: #0b0e11;
-      --bg-card: #161a1e;
-      --bg-elevated: #1e2329;
+      --bg-outer: #07090b;
+      --bg-app: #0d1015;
+      --bg-surface: #151921;
+      --bg-elevated: #1d232e;
       --gold: #f0b90b;
-      --gold-light: #fcd535;
-      --text-main: #eaecef;
-      --text-muted: #848e9c;
+      --gold-bright: #ffd644;
+      --text: #f5f7fa;
+      --muted: #8a94a6;
       --green: #0ecb81;
       --red: #f6465d;
-      --border: #2b3139;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); padding-bottom: 85px; }
-
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 50;
-    }
-    .brand { font-size: 20px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
-    .badge-new {
-      background: linear-gradient(135deg, var(--gold), #d99b00); color: #000;
-      font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 20px; border: none; cursor: pointer;
+      --line: rgba(255, 255, 255, 0.08);
+      --gold-line: rgba(240, 185, 11, 0.35);
     }
 
-    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    .card-wrapper {
-      position: relative; width: 100%; aspect-ratio: 1.586 / 1;
-      border-radius: 16px; overflow: hidden;
-      box-shadow: 0 12px 30px rgba(240, 185, 11, 0.2);
-      border: 1px solid rgba(240, 185, 11, 0.45);
-      background: linear-gradient(135deg, #1a150c, #000000);
+    body {
+      background: var(--bg-outer);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-app);
+      min-height: 100vh;
+      padding-bottom: 105px;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(13, 16, 21, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #1d170c;
+      border: 1px solid var(--gold-line);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .plus {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .wrap {
+      padding: 16px 18px;
+    }
+
+    .card-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.586 / 1;
+      border-radius: 20px;
+      padding: 20px 22px;
+      background:
+        radial-gradient(circle at 82% 25%, rgba(240, 185, 11, 0.25) 0%, transparent 48%),
+        linear-gradient(135deg, #1d180e 0%, #0b0d11 55%, #19140b 100%);
+      border: 1px solid rgba(255, 214, 68, 0.45);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
       margin-bottom: 18px;
     }
-    .card-wrapper img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .card-status-tag {
-      position: absolute; top: 12px; right: 12px;
-      background: rgba(11, 14, 17, 0.85); border: 1px solid var(--gold);
-      color: var(--gold); font-size: 11px; font-weight: 700;
-      padding: 4px 10px; border-radius: 12px; backdrop-filter: blur(4px);
-    }
-    .card-frozen-overlay {
-      position: absolute; inset: 0; background: rgba(11, 14, 17, 0.78);
-      display: none; flex-direction: column; justify-content: center; align-items: center;
-      backdrop-filter: blur(3px); color: #fff; font-weight: 700; gap: 6px;
-    }
-    .card-frozen-overlay.active { display: flex; }
 
-    .balance-box {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .balance-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
-    .balance-amount { font-size: 24px; font-weight: 800; color: #fff; }
-    .btn-topup {
-      background: var(--gold); color: #000; border: none;
-      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer;
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 2;
     }
 
-    .actions-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px;
+    .brand-name {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: linear-gradient(180deg, #fff3b0 0%, #f0b90b 60%, #b88400 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .action-item {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer;
-      transition: 0.2s;
-    }
-    .action-item:active { transform: scale(0.96); border-color: var(--gold); }
-    .action-icon {
-      width: 38px; height: 38px; margin: 0 auto 6px; border-radius: 50%;
-      background: var(--bg-elevated); display: flex; align-items: center; justify-content: center;
-      font-size: 18px; color: var(--gold);
-    }
-    .action-text { font-size: 12px; color: var(--text-main); font-weight: 500; }
 
-    .details-panel {
-      display: none; background: var(--bg-card); border: 1px solid var(--gold);
-      border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 13px;
+    .badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 14px;
     }
-    .details-panel.open { display: block; }
-    .detail-row {
-      display: flex; justify-content: space-between; padding: 8px 0;
-      border-bottom: 1px solid var(--border);
+
+    .row-mid {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 2;
     }
-    .detail-row:last-child { border-bottom: none; }
+
+    .chip {
+      width: 40px;
+      height: 30px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #f9e076, #c99212);
+      border: 1px solid #fff2b2;
+    }
+
+    .card-num {
+      font-family: "Courier New", monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold-bright);
+      z-index: 2;
+    }
+
+    .row-bot {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 2;
+    }
+
+    .meta {
+      display: flex;
+      gap: 18px;
+    }
+
+    .meta small {
+      display: block;
+      font-size: 9px;
+      color: rgba(255, 232, 163, 0.75);
+      text-transform: uppercase;
+    }
+
+    .meta strong {
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      color: #ffe89e;
+    }
+
+    .visa {
+      font-size: 22px;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--gold-bright);
+    }
+
+    .freeze-layer {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 13, 18, 0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .freeze-layer.active {
+      display: flex;
+    }
+
+    .bal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .bal-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .bal-num {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b0d10;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .act-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .act-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .act-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .drawer {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .drawer.open {
+      display: block;
+    }
+
+    .drawer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .drawer-row:last-child {
+      border-bottom: none;
+    }
+
     .copy-btn {
-      background: var(--bg-elevated); color: var(--gold); border: 1px solid var(--gold);
-      padding: 2px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; margin-left: 8px;
+      background: rgba(240, 185, 11, 0.14);
+      border: 1px solid var(--gold-line);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      margin-left: 8px;
+      cursor: pointer;
     }
 
-    .wallet-pay-btn {
-      width: 100%; background: #1e2329; color: #fff; border: 1px solid var(--border);
-      padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 600;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      margin-bottom: 18px; cursor: pointer;
+    .wallet-bar {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      cursor: pointer;
     }
 
-    .order-card-box {
-      background: linear-gradient(135deg, #231c0d, #161a1e);
-      border: 1px solid rgba(240, 185, 11, 0.4);
-      border-radius: 14px; padding: 16px; margin-bottom: 18px;
-    }
-    .order-title { font-size: 15px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
-    .order-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px; }
-    .btn-order {
-      width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light));
-      color: #000; border: none; padding: 12px; border-radius: 10px;
-      font-weight: 800; font-size: 14px; cursor: pointer;
+    .promo-bar {
+      background: linear-gradient(90deg, rgba(240, 185, 11, 0.16), var(--bg-surface));
+      border: 1px solid var(--gold-line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
     }
 
-    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
-    .tx-list { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 6px 14px; }
+    .promo-tag {
+      background: var(--gold);
+      color: #000;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-right: 6px;
+    }
+
+    .sec-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .tx-list {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 4px 16px;
+    }
+
     .tx-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
     }
-    .tx-item:last-child { border-bottom: none; }
-    .tx-name { font-size: 14px; font-weight: 600; }
-    .tx-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-    .tx-amount { font-size: 14px; font-weight: 700; text-align: right; }
 
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    .tx-item:last-child {
+      border-bottom: none;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .tx-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tx-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-amt {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .dock-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .dock {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 408px;
+      background: rgba(24, 29, 38, 0.95);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 32px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .dock-item {
+      text-decoration: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 7px 4px;
+      border-radius: 26px;
+      font-size: 11px;
+      font-weight: 600;
+      gap: 3px;
+    }
+
+    .dock-item.active {
+      background: rgba(240, 185, 11, 0.15);
+      color: var(--gold-bright);
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
     .modal-box {
-      background: var(--bg-card); border: 1px solid var(--gold); border-radius: 16px;
-      width: 100%; max-width: 380px; padding: 20px;
-    }
-    .modal-title { font-size: 17px; font-weight: 700; color: var(--gold); margin-bottom: 10px; }
-    .modal-input {
-      width: 100%; background: var(--bg-elevated); border: 1px solid var(--border);
-      color: #fff; padding: 12px; border-radius: 10px; font-size: 15px; margin: 10px 0 14px;
-    }
-    .modal-actions { display: flex; gap: 10px; }
-    .btn-cancel {
-      flex: 1; background: var(--bg-elevated); color: #fff; border: none;
-      padding: 11px; border-radius: 10px; font-weight: 600; cursor: pointer;
-    }
-    .btn-confirm {
-      flex: 1; background: var(--gold); color: #000; border: none;
-      padding: 11px; border-radius: 10px; font-weight: 700; cursor: pointer;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-line);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 360px;
+      padding: 20px;
     }
 
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--bg-card); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 12px; z-index: 50;
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
     }
-    .nav-item {
-      text-align: center; text-decoration: none; color: var(--text-muted);
-      font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+
+    .modal-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      margin: 12px 0 16px;
+      outline: none;
     }
-    .nav-item.active { color: var(--gold); font-weight: 700; }
-    .nav-icon { font-size: 18px; }
+
+    .modal-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: none;
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
+  <div class="app">
+    <header class="top">
+      <div class="title">Cards</div>
+      <div class="top-btns">
+        <button class="pill" onclick="openModal('orderModal')">New •</button>
+        <button class="plus" onclick="openModal('orderModal')">+</button>
+      </div>
+    </header>
 
-  <div class="topbar">
-    <div class="brand">ai gong Card</div>
-    <button class="badge-new" onclick="openOrderModal()">+ เปิดบัตรใหม่ ($10)</button>
-  </div>
-
-  <div class="container">
-    <div class="card-wrapper">
-      <img src="card-bg.png" alt="ai gong Virtual Card" onerror="this.style.display='none'" />
-      <div class="card-status-tag" id="cardStatusBadge">ACTIVE • VIRTUAL</div>
-      <div class="card-frozen-overlay" id="frozenOverlay">
-        <div style="font-size: 28px;">❄️</div>
-        <div>บัตรถูกอายัดชั่วคราว (Frozen)</div>
-      </div>
-    </div>
-
-    <div class="balance-box">
-      <div>
-        <div class="balance-label">ยอดเงินคงเหลือในบัตร (Card Balance)</div>
-        <div class="balance-amount">$<span id="cardBalance">250.00</span> <span style="font-size:13px; color:var(--text-muted);">USDT</span></div>
-      </div>
-      <button class="btn-topup" onclick="openTopupModal()">+ เติมเงิน</button>
-    </div>
-
-    <div class="actions-grid">
-      <div class="action-item" onclick="toggleDetails()">
-        <div class="action-icon">👁️</div>
-        <div class="action-text" id="viewBtnText">ดูเลขบัตร</div>
-      </div>
-      <div class="action-item" onclick="toggleFreeze()">
-        <div class="action-icon">❄️</div>
-        <div class="action-text" id="freezeBtnText">อายัดบัตร</div>
-      </div>
-      <div class="action-item" onclick="openLimitModal()">
-        <div class="action-icon">🎚️</div>
-        <div class="action-text">วงเงินบัตร</div>
-      </div>
-      <div class="action-item" onclick="alert('ตั้งค่าความปลอดภัย 3DS และ PIN เรียบร้อย')">
-        <div class="action-icon">⚙️</div>
-        <div class="action-text">ตั้งค่า</div>
-      </div>
-    </div>
-
-    <div class="details-panel" id="detailsPanel">
-      <div class="detail-row">
-        <span style="color:var(--text-muted);">หมายเลขบัตร (Card Number)</span>
-        <span><strong>4532 8819 2048 8888</strong> <button class="copy-btn" onclick="copyText('4532881920488888')">คัดลอก</button></span>
-      </div>
-      <div class="detail-row">
-        <span style="color:var(--text-muted);">วันหมดอายุ (Valid Thru)</span>
-        <span><strong>12/30</strong></span>
-      </div>
-      <div class="detail-row">
-        <span style="color:var(--text-muted);">รหัสหลังบัตร (CVV)</span>
-        <span><strong>888</strong> <button class="copy-btn" onclick="copyText('888')">คัดลอก</button></span>
-      </div>
-      <div class="detail-row">
-        <span style="color:var(--text-muted);">ชื่อผู้ถือบัตร (Cardholder)</span>
-        <span><strong>AI GONG MEMBER</strong></span>
-      </div>
-    </div>
-
-    <button class="wallet-pay-btn" onclick="alert('พร้อมเพิ่มบัตรเข้า Apple Pay / Google Wallet สำหรับแตะจ่าย NFC')">
-      <span>💳</span> เพิ่มไปยังกระเป๋าสตางค์ (Apple Pay / Google Wallet)
-    </button>
-
-    <div class="order-card-box">
-      <div class="order-title">สมัครบัตรเสมือน ai gong Virtual Card</div>
-      <div class="order-desc">
-        ออกบัตรทันทีไม่ต้องรอจัดส่ง ผูกจ่ายออนไลน์และแตะจ่ายได้ทั่วโลก ค่าธรรมเนียมออกบัตรเพียง <strong>$10.00 USDT</strong> (ชำระครั้งเดียว)
-      </div>
-      <button class="btn-order" onclick="openOrderModal()">ชำระ $10 เพื่อเปิดบัตร Virtual Card ใหม่</button>
-    </div>
-
-    <div class="section-title">ประวัติการใช้จ่ายผ่านบัตรล่าสุด</div>
-    <div class="tx-list" id="txList">
-      <div class="tx-item">
-        <div>
-          <div class="tx-name">เติมเงินเข้าบัตร (Top-Up USDT)</div>
-          <div class="tx-date">28 พ.ย. 2026 • สำเร็จ</div>
+    <main class="wrap">
+      <div class="card-box">
+        <div class="row-top">
+          <div class="brand-name">ai gong</div>
+          <div class="badge" id="cardStatus">VIRTUAL • ACTIVE</div>
         </div>
-        <div class="tx-amount" style="color:var(--green);">+250.00 USDT</div>
-      </div>
-      <div class="tx-item">
-        <div>
-          <div class="tx-name">ค่าธรรมเนียมเปิดบัตร Virtual Card</div>
-          <div class="tx-date">28 พ.ย. 2026 • สำเร็จ</div>
+
+        <div class="row-mid">
+          <div class="chip"></div>
+          <span style="font-size:13px; color:#ffd644; font-weight:700;">CONTACTLESS</span>
         </div>
-        <div class="tx-amount" style="color:var(--red);">-10.00 USDT</div>
+
+        <div class="card-num" id="cardNumText">8888 •••• •••• 8888</div>
+
+        <div class="row-bot">
+          <div class="meta">
+            <div><small>Valid Thru</small><strong>12/30</strong></div>
+            <div><small>CVV</small><strong id="cvvText">•••</strong></div>
+          </div>
+          <div class="visa">VISA</div>
+        </div>
+
+        <div class="freeze-layer" id="freezeLayer">
+          <div style="font-size:26px;">❄️</div>
+          <div style="font-weight:800;">Card Frozen</div>
+          <div style="font-size:12px; color:var(--muted);">Tap Freeze again to unfreeze</div>
+        </div>
       </div>
+
+      <div class="bal-card">
+        <div>
+          <div class="bal-label">Available Card Balance</div>
+          <div class="bal-num">$<span id="balVal">250.00</span> <span style="font-size:13px; color:var(--muted);">USDT</span></div>
+        </div>
+        <button class="btn-gold" onclick="openModal('topupModal')">+ Top Up</button>
+      </div>
+
+      <div class="actions">
+        <div class="act-btn" onclick="toggleDetails()">
+          <div class="act-circle">👁</div>
+          <span class="act-text" id="viewText">View</span>
+        </div>
+        <div class="act-btn" onclick="toggleFreeze()">
+          <div class="act-circle">❄️</div>
+          <span class="act-text" id="freezeText">Freeze</span>
+        </div>
+        <div class="act-btn" onclick="openModal('limitModal')">
+          <div class="act-circle">⚙️</div>
+          <span class="act-text">Limit</span>
+        </div>
+        <div class="act-btn" onclick="alert('3DS Security & Online Payment enabled')">
+          <div class="act-circle">🛡</div>
+          <span class="act-text">Security</span>
+        </div>
+      </div>
+
+      <div class="drawer" id="detailDrawer">
+        <div class="drawer-row">
+          <span style="color:var(--muted);">Card Number</span>
+          <span><strong>8888 8888 8888 8888</strong><button class="copy-btn" onclick="copyText('8888888888888888')">Copy</button></span>
+        </div>
+        <div class="drawer-row">
+          <span style="color:var(--muted);">Expiry Date</span>
+          <span><strong>12/30</strong></span>
+        </div>
+        <div class="drawer-row">
+          <span style="color:var(--muted);">CVV</span>
+          <span><strong>888</strong><button class="copy-btn" onclick="copyText('888')">Copy</button></span>
+        </div>
+      </div>
+
+      <button class="wallet-bar" onclick="alert('Add ai gong Virtual Card to Apple Pay / Google Wallet')">
+        💳 Add to Apple Pay / Google Wallet
+      </button>
+
+      <div class="promo-bar" onclick="openModal('orderModal')">
+        <div><span class="promo-tag">VIRTUAL</span> Issue new ai gong Virtual Card ($10)</div>
+        <span style="color:var(--gold-bright); font-weight:800;">→</span>
+      </div>
+
+      <div class="sec-title">Card Transactions</div>
+      <div class="tx-list" id="txList">
+        <div class="tx-item">
+          <div>
+            <div class="tx-name">Card Top-Up (USDT)</div>
+            <div class="tx-date">2026-11-28 10:16 • Successful</div>
+          </div>
+          <div class="tx-amt" style="color:var(--green);">+250.00 USDT</div>
+        </div>
+        <div class="tx-item">
+          <div>
+            <div class="tx-name">Virtual Card Issuance Fee</div>
+            <div class="tx-date">2026-11-28 10:14 • Successful</div>
+          </div>
+          <div class="tx-amt" style="color:var(--red);">-10.00 USDT</div>
+        </div>
+      </div>
+    </main>
+
+    <div class="dock-wrap">
+      <nav class="dock">
+        <a href="card.html" class="dock-item active"><span>💳</span><span>Card</span></a>
+        <a href="buy-crypto.html" class="dock-item"><span>➕</span><span>Assets</span></a>
+        <a href="off-ramp.html" class="dock-item"><span>↗️</span><span>Send</span></a>
+        <a href="affiliate.html" class="dock-item"><span>🎁</span><span>Referral</span></a>
+      </nav>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="topupModal">
+  <div class="modal-bg" id="topupModal">
     <div class="modal-box">
-      <div class="modal-title">เติมเงินเข้าบัตร ai gong Card</div>
-      <div style="font-size:12px; color:var(--text-muted);">ระบุจำนวน USDT ที่ต้องการโอนจากกระเป๋าหลักเข้าบัตร</div>
-      <input type="number" id="topupInput" class="modal-input" placeholder="เช่น 50" value="50" />
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeModals()">ยกเลิก</button>
-        <button class="btn-confirm" onclick="confirmTopup()">ยืนยันเติมเงิน</button>
+      <div class="modal-title">Top Up Virtual Card</div>
+      <div style="font-size:12px; color:var(--muted);">Enter USDT amount to top up</div>
+      <input type="number" id="topupAmt" class="modal-input" value="50" />
+      <div class="modal-row">
+        <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button class="btn-gold" style="flex:1; border-radius:12px;" onclick="doTopup()">Confirm</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="limitModal">
+  <div class="modal-bg" id="limitModal">
     <div class="modal-box">
-      <div class="modal-title">ตั้งวงเงินใช้จ่ายสูงสุดต่อวัน</div>
-      <div style="font-size:12px; color:var(--text-muted);">วงเงินปัจจุบัน: $<span id="currentLimitText">1,000</span> USDT / วัน</div>
-      <input type="number" id="limitInput" class="modal-input" value="1000" />
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeModals()">ยกเลิก</button>
-        <button class="btn-confirm" onclick="confirmLimit()">บันทึกวงเงิน</button>
+      <div class="modal-title">Daily Spending Limit</div>
+      <div style="font-size:12px; color:var(--muted);">Current limit: $<span id="curLimit">1,000</span> USDT</div>
+      <input type="number" id="limitAmt" class="modal-input" value="1000" />
+      <div class="modal-row">
+        <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button class="btn-gold" style="flex:1; border-radius:12px;" onclick="doLimit()">Save</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="orderModal">
+  <div class="modal-bg" id="orderModal">
     <div class="modal-box">
-      <div class="modal-title">ยืนยันการออกบัตร Virtual Card</div>
-      <div style="font-size:13px; color:var(--text-main); line-height:1.6; margin-bottom:12px;">
-        • ประเภทบัตร: <strong>ai gong VISA Virtual</strong><br/>
-        • ค่าธรรมเนียมออกบัตร: <strong style="color:var(--gold);">$10.00 USDT</strong><br/>
-        • สถานะ: ออกเลขบัตร 16 หลักทันทีหลังชำระเงิน
+      <div class="modal-title">Issue ai gong Virtual Card</div>
+      <div style="font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:14px;">
+        • Network: <strong style="color:#fff;">VISA Platinum Virtual</strong><br/>
+        • Issuance Fee: <strong style="color:var(--gold-bright);">$10.00 USDT</strong>
       </div>
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeModals()">ยกเลิก</button>
-        <button class="btn-confirm" onclick="confirmOrderCard()">ชำระ $10 ทันที</button>
+      <div class="modal-row">
+        <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button class="btn-gold" style="flex:1; border-radius:12px;" onclick="doOrder()">Pay $10.00</button>
       </div>
     </div>
   </div>
-
-  <nav class="bottom-nav">
-    <a href="card.html" class="nav-item active">
-      <span class="nav-icon">💳</span>
-      <span>บัตร (Card)</span>
-    </a>
-    <a href="buy-crypto.html" class="nav-item">
-      <span class="nav-icon">➕</span>
-      <span>เติม/ซื้อคริปโต</span>
-    </a>
-    <a href="off-ramp.html" class="nav-item">
-      <span class="nav-icon">💸</span>
-      <span>ถอนเงินบาท</span>
-    </a>
-    <a href="affiliate.html" class="nav-item">
-      <span class="nav-icon">🎁</span>
-      <span>แนะนำเพื่อน</span>
-    </a>
-  </nav>
 
   <script>
-    let isFrozen = false;
-    let balance = 250.00;
+    let shown = false;
+    let frozen = false;
+    let bal = 250.00;
 
     function toggleDetails() {
-      const panel = document.getElementById('detailsPanel');
-      const btnText = document.getElementById('viewBtnText');
-      panel.classList.toggle('open');
-      btnText.textContent = panel.classList.contains('open') ? 'ซ่อนเลขบัตร' : 'ดูเลขบัตร';
+      shown = !shown;
+      document.getElementById('detailDrawer').classList.toggle('open', shown);
+      document.getElementById('cardNumText').textContent = shown ? '8888 8888 8888 8888' : '8888 •••• •••• 8888';
+      document.getElementById('cvvText').textContent = shown ? '888' : '•••';
+      document.getElementById('viewText').textContent = shown ? 'Hide' : 'View';
     }
 
     function toggleFreeze() {
-      isFrozen = !isFrozen;
-      const overlay = document.getElementById('frozenOverlay');
-      const badge = document.getElementById('cardStatusBadge');
-      const btnText = document.getElementById('freezeBtnText');
-      if (isFrozen) {
-        overlay.classList.add('active');
-        badge.textContent = 'FROZEN • อายัดชั่วคราว';
-        badge.style.color = '#f6465d';
-        btnText.textContent = 'ปลดอายัด';
-      } else {
-        overlay.classList.remove('active');
-        badge.textContent = 'ACTIVE • VIRTUAL';
-        badge.style.color = '#f0b90b';
-        btnText.textContent = 'อายัดบัตร';
-      }
+      frozen = !frozen;
+      document.getElementById('freezeLayer').classList.toggle('active', frozen);
+      const st = document.getElementById('cardStatus');
+      st.textContent = frozen ? 'VIRTUAL • FROZEN' : 'VIRTUAL • ACTIVE';
+      st.style.color = frozen ? '#f6465d' : '#ffd644';
+      document.getElementById('freezeText').textContent = frozen ? 'Unfreeze' : 'Freeze';
     }
 
-    function copyText(text) {
-      navigator.clipboard.writeText(text);
-      alert('คัดลอกข้อมูล: ' + text + ' เรียบร้อยแล้ว');
+    function copyText(t) {
+      navigator.clipboard.writeText(t);
+      alert('Copied: ' + t);
     }
 
-    function openTopupModal() { document.getElementById('topupModal').classList.add('open'); }
-    function openLimitModal() { document.getElementById('limitModal').classList.add('open'); }
-    function openOrderModal() { document.getElementById('orderModal').classList.add('open'); }
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
     function closeModals() {
-      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+      document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
     }
 
-    function confirmTopup() {
-      const amt = parseFloat(document.getElementById('topupInput').value);
-      if (amt > 0) {
-        balance += amt;
-        document.getElementById('cardBalance').textContent = balance.toFixed(2);
-        addTx('เติมเงินเข้าบัตร (Top-Up USDT)', '+' + amt.toFixed(2) + ' USDT', '#0ecb81');
+    function doTopup() {
+      const v = parseFloat(document.getElementById('topupAmt').value);
+      if (v > 0) {
+        bal += v;
+        document.getElementById('balVal').textContent = bal.toFixed(2);
+        addTx('Card Top-Up (USDT)', '+' + v.toFixed(2) + ' USDT', '#0ecb81');
       }
       closeModals();
     }
 
-    function confirmLimit() {
-      const lim = parseFloat(document.getElementById('limitInput').value);
-      if (lim > 0) {
-        document.getElementById('currentLimitText').textContent = lim.toLocaleString();
-        alert('อัปเดตวงเงินใช้จ่ายสูงสุดเป็น $' + lim.toLocaleString() + ' USDT/วัน เรียบร้อย');
+    function doLimit() {
+      const v = parseFloat(document.getElementById('limitAmt').value);
+      if (v > 0) {
+        document.getElementById('curLimit').textContent = v.toLocaleString();
+        alert('Daily limit set to $' + v.toLocaleString() + ' USDT');
       }
       closeModals();
     }
 
-    function confirmOrderCard() {
-      addTx('สั่งออกบัตร Virtual Card ใบใหม่', '-10.00 USDT', '#f6465d');
-      alert('ชำระ $10.00 USDT สำเร็จ! ระบบออกบัตร ai gong Virtual Card เรียบร้อยแล้ว');
+    function doOrder() {
+      addTx('New Virtual Card Issuance', '-10.00 USDT', '#f6465d');
+      alert('Payment of $10.00 USDT confirmed!');
       closeModals();
     }
 
-    function addTx(title, amountText, color) {
-      const list = document.getElementById('txList');
-      const item = document.createElement('div');
-      item.className = 'tx-item';
-      item.innerHTML = `
+    function addTx(name, amt, color) {
+      const box = document.getElementById('txList');
+      const div = document.createElement('div');
+      div.className = 'tx-item';
+      div.innerHTML = `
         <div>
-          <div class="tx-name">${title}</div>
-          <div class="tx-date">เมื่อสักครู่ • สำเร็จ</div>
+          <div class="tx-name">${name}</div>
+          <div class="tx-date">Just now • Successful</div>
         </div>
-        <div class="tx-amount" style="color:${color};">${amountText}</div>
+        <div class="tx-amt" style="color:${color};">${amt}</div>
       `;
-      list.prepend(item);
+      box.prepend(div);
     }
   </script>
 </body>
