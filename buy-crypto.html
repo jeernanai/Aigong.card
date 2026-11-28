@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ai gong - เติมเงิน & ซื้อคริปโต</title>
+  <style>
+    :root {
+      --bg-main: #0b0e11;
+      --bg-card: #161a1e;
+      --bg-elevated: #1e2329;
+      --gold: #f0b90b;
+      --gold-light: #fcd535;
+      --text-main: #eaecef;
+      --text-muted: #848e9c;
+      --green: #0ecb81;
+      --red: #f6465d;
+      --border: #2b3139;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); padding-bottom: 85px; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .wallet-badge {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-main); font-size: 12px; padding: 6px 12px; border-radius: 20px;
+    }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+    /* Mode Tabs */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--bg-card); padding: 6px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px; border: none; border-radius: 8px; background: transparent;
+      color: var(--text-muted); font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--gold); color: #000; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
+    .label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; display: block; }
+
+    /* Network Chips */
+    .network-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+    }
+    .net-chip {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-main); padding: 10px 6px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; text-align: center; cursor: pointer;
+    }
+    .net-chip.active { border-color: var(--gold); color: var(--gold); background: rgba(240, 185, 11, 0.1); }
+
+    /* QR & Address Box */
+    .qr-box {
+      background: #fff; width: 150px; height: 150px; margin: 12px auto 16px;
+      border-radius: 12px; padding: 10px; display: flex; align-items: center; justify-content: center;
+    }
+    .address-box {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .address-text {
+      font-size: 12px; word-break: break-all; color: #fff; font-family: monospace;
+    }
+    .btn-copy {
+      background: var(--gold); color: #000; border: none; padding: 8px 12px;
+      border-radius: 8px; font-weight: 700; font-size: 12px; white-space: nowrap; cursor: pointer;
+    }
+
+    /* Buy Crypto Form */
+    .input-group {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .input-row { display: flex; justify-content: space-between; align-items: center; }
+    .amount-input {
+      background: transparent; border: none; color: #fff; font-size: 22px;
+      font-weight: 800; width: 65%; outline: none;
+    }
+    .currency-select {
+      background: var(--bg-card); color: var(--gold); border: 1px solid var(--gold);
+      padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 14px;
+    }
+    .quick-amounts { display: flex; gap: 8px; margin-bottom: 16px; }
+    .quick-btn {
+      flex: 1; background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-main); padding: 8px; border-radius: 8px; font-size: 12px;
+      font-weight: 600; cursor: pointer;
+    }
+    .quick-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .rate-info {
+      display: flex; justify-content: space-between; font-size: 12px;
+      color: var(--text-muted); margin-bottom: 14px; padding: 0 4px;
+    }
+    .btn-primary {
+      width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      color: #000; border: none; padding: 14px; border-radius: 12px;
+      font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+
+    /* Assets List */
+    .section-title { font-size: 15px; font-weight: 700; margin: 18px 0 10px; }
+    .asset-list { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 4px 14px; }
+    .asset-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .asset-item:last-child { border-bottom: none; }
+    .asset-name { font-size: 14px; font-weight: 700; }
+    .asset-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--bg-card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 12px; z-index: 50;
+    }
+    .nav-item {
+      text-align: center; text-decoration: none; color: var(--text-muted);
+      font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .nav-item.active { color: var(--gold); font-weight: 700; }
+    .nav-icon { font-size: 18px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">ai gong Wallet</div>
+    <div class="wallet-badge">ยอดรวม: $<span id="totalUsd">250.00</span></div>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('deposit', this)">ฝากคริปโต (Deposit)</button>
+      <button class="tab-btn" onclick="switchTab('buy', this)">ซื้อเหรียญ (Buy Crypto)</button>
+    </div>
+
+    <!-- Tab 1: Deposit Crypto -->
+    <div id="depositPanel" class="panel active">
+      <div class="card-box">
+        <span class="label">1. เลือกเครือข่ายที่ต้องการโอนเข้า (Select Network)</span>
+        <div class="network-grid">
+          <div class="net-chip active" onclick="selectNetwork('TRC20', 'TX9aK8pLmN3qR7vW2zY5xC4bV6nM1aigong', this)">USDT (TRC20)</div>
+          <div class="net-chip" onclick="selectNetwork('BEP20', '0x88a9F3c21B7e4D9012C45f67890AbCdEfAigong', this)">USDT (BEP20)</div>
+          <div class="net-chip" onclick="selectNetwork('POLYGON', '0x71b2E9a44C8f1A3098D12e34567FaBcDeAigong', this)">USDC (Polygon)</div>
+        </div>
+
+        <span class="label">2. สแกน QR Code หรือคัดลอกที่อยู่กระเป๋า</span>
+        <div class="qr-box">
+          <svg width="130" height="130" viewBox="0 0 100 100" fill="#000">
+            <rect x="10" y="10" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/>
+            <rect x="17" y="17" width="11" height="11"/>
+            <rect x="65" y="10" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/>
+            <rect x="72" y="17" width="11" height="11"/>
+            <rect x="10" y="65" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/>
+            <rect x="17" y="72" width="11" height="11"/>
+            <rect x="45" y="15" width="10" height="10"/>
+            <rect x="45" y="45" width="12" height="12"/>
+            <rect x="65" y="50" width="10" height="10"/>
+            <rect x="80" y="65" width="10" height="25"/>
+            <rect x="45" y="75" width="25" height="10"/>
+          </svg>
+        </div>
+
+        <div class="address-box">
+          <div class="address-text" id="walletAddress">TX9aK8pLmN3qR7vW2zY5xC4bV6nM1aigong</div>
+          <button class="btn-copy" onclick="copyWallet()">คัดลอก</button>
+        </div>
+
+        <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">
+          • เครือข่ายปัจจุบัน: <strong id="selectedNetName" style="color:var(--gold);">TRC20</strong><br/>
+          • ยอดฝากขั้นต่ำ: <strong>5.00 USDT</strong> (เงินเข้ากระเป๋าอัตโนมัติภายใน 1-3 นาที)
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="simulateDeposit()">จำลองยอดฝากเข้า +50.00 USDT</button>
+    </div>
+
+    <!-- Tab 2: Buy Crypto with THB -->
+    <div id="buyPanel" class="panel">
+      <div class="card-box">
+        <span class="label">จำนวนเงินบาทที่ต้องการจ่าย (THB)</span>
+        <div class="input-group">
+          <div class="input-row">
+            <input type="number" id="thbInput" class="amount-input" value="1000" oninput="calcCrypto()" />
+            <span style="font-weight:800; color:#fff;">🇹🇭 THB</span>
+          </div>
+        </div>
+
+        <div class="quick-amounts">
+          <button class="quick-btn" onclick="setThb(350)">350 ฿ ($10)</button>
+          <button class="quick-btn" onclick="setThb(1000)">1,000 ฿</button>
+          <button class="quick-btn" onclick="setThb(3500)">3,500 ฿</button>
+          <button class="quick-btn" onclick="setThb(10000)">10,000 ฿</button>
+        </div>
+
+        <span class="label">เหรียญที่ได้รับโดยประมาณ</span>
+        <div class="input-group">
+          <div class="input-row">
+            <input type="text" id="cryptoOutput" class="amount-input" value="29.63" readonly style="color:var(--green);" />
+            <select id="coinSelect" class="currency-select" onchange="calcCrypto()">
+              <option value="33.75" data-symbol="USDT">USDT</option>
+              <option value="33.78" data-symbol="USDC">USDC</option>
+              <option value="21500" data-symbol="BNB">BNB</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rate-info">
+          <span>อัตราแลกเปลี่ยน: 1 USDT ≈ 33.75 THB</span>
+          <span style="color:var(--green);">ฟรีค่าธรรมเนียม</span>
+        </div>
+
+        <button class="btn-primary" onclick="confirmBuyCrypto()">ชำระเงินผ่าน PromptPay / โอนธนาคาร</button>
+      </div>
+    </div>
+
+    <!-- Assets Overview -->
+    <div class="section-title">สินทรัพย์ในกระเป๋า ai gong</div>
+    <div class="asset-list">
+      <div class="asset-item">
+        <div>
+          <div class="asset-name">USDT <span style="font-size:11px; color:var(--text-muted);">TetherUS</span></div>
+          <div class="asset-sub">พร้อมใช้เติมบัตร / เปิดบัตร Virtual</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="asset-name" id="usdtBal">250.00</div>
+          <div class="asset-sub">≈ $<span id="usdtUsd">250.00</span></div>
+        </div>
+      </div>
+      <div class="asset-item">
+        <div>
+          <div class="asset-name">USDC <span style="font-size:11px; color:var(--text-muted);">USD Coin</span></div>
+          <div class="asset-sub">รองรับเครือข่าย Polygon / BEP20</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="asset-name">0.00</div>
+          <div class="asset-sub">≈ $0.00</div>
+        </div>
+      </div>
+      <div class="asset-item">
+        <div>
+          <div class="asset-name">BNB <span style="font-size:11px; color:var(--text-muted);">BNB Smart Chain</span></div>
+          <div class="asset-sub">ใช้เป็นค่าแก๊สโอนเครือข่าย</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="asset-name">0.00</div>
+          <div class="asset-sub">≈ $0.00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="card.html" class="nav-item">
+      <span class="nav-icon">💳</span>
+      <span>บัตร (Card)</span>
+    </a>
+    <a href="buy-crypto.html" class="nav-item active">
+      <span class="nav-icon">➕</span>
+      <span>เติม/ซื้อคริปโต</span>
+    </a>
+    <a href="off-ramp.html" class="nav-item">
+      <span class="nav-icon">💸</span>
+      <span>ถอนเงินบาท</span>
+    </a>
+    <a href="affiliate.html" class="nav-item">
+      <span class="nav-icon">🎁</span>
+      <span>แนะนำเพื่อน</span>
+    </a>
+  </nav>
+
+  <script>
+    let usdtBalance = 250.00;
+
+    function switchTab(mode, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('depositPanel').classList.toggle('active', mode === 'deposit');
+      document.getElementById('buyPanel').classList.toggle('active', mode === 'buy');
+    }
+
+    function selectNetwork(net, addr, el) {
+      document.querySelectorAll('.net-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('selectedNetName').textContent = net;
+      document.getElementById('walletAddress').textContent = addr;
+    }
+
+    function copyWallet() {
+      const addr = document.getElementById('walletAddress').textContent;
+      navigator.clipboard.writeText(addr);
+      alert('คัดลอกที่อยู่กระเป๋าเรียบร้อย:\n' + addr);
+    }
+
+    function simulateDeposit() {
+      usdtBalance += 50;
+      updateBalances();
+      alert('ได้รับยอดฝาก +50.00 USDT เข้ากระเป๋า ai gong เรียบร้อยแล้ว');
+    }
+
+    function setThb(val) {
+      document.getElementById('thbInput').value = val;
+      calcCrypto();
+    }
+
+    function calcCrypto() {
+      const thb = parseFloat(document.getElementById('thbInput').value) || 0;
+      const select = document.getElementById('coinSelect');
+      const rate = parseFloat(select.value);
+      const result = thb / rate;
+      document.getElementById('cryptoOutput').value = result > 0 ? result.toFixed(4) : '0.00';
+    }
+
+    function confirmBuyCrypto() {
+      const thb = parseFloat(document.getElementById('thbInput').value) || 0;
+      const select = document.getElementById('coinSelect');
+      const symbol = select.options[select.selectedIndex].dataset.symbol;
+      const amt = parseFloat(document.getElementById('cryptoOutput').value) || 0;
+      if (thb <= 0) return alert('กรุณาระบุจำนวนเงินบาท');
+      if (symbol === 'USDT') {
+        usdtBalance += amt;
+        updateBalances();
+      }
+      alert('สร้างรายการซื้อ ' + amt + ' ' + symbol + ' (' + thb.toLocaleString() + ' บาท) สำเร็จ!');
+    }
+
+    function updateBalances() {
+      document.getElementById('usdtBal').textContent = usdtBalance.toFixed(2);
+      document.getElementById('usdtUsd').textContent = usdtBalance.toFixed(2);
+      document.getElementById('totalUsd').textContent = usdtBalance.toFixed(2);
+    }
+  </script>
+</body>
+</html>
