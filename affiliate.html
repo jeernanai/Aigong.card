@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ai gong - ระบบแนะนำเพื่อน & ค่าคอมมิชชัน (Affiliate)</title>
+  <style>
+    :root {
+      --bg-main: #0b0e11;
+      --bg-card: #161a1e;
+      --bg-elevated: #1e2329;
+      --gold: #f0b90b;
+      --gold-light: #fcd535;
+      --text-main: #eaecef;
+      --text-muted: #848e9c;
+      --green: #0ecb81;
+      --red: #f6465d;
+      --border: #2b3139;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); padding-bottom: 85px; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .tier-badge {
+      background: linear-gradient(135deg, var(--gold), #d99b00); color: #000;
+      font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 20px;
+    }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #261e0c, #161a1e);
+      border: 1px solid rgba(240, 185, 11, 0.45);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    }
+    .hero-title { font-size: 18px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+    .hero-sub { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; }
+
+    .link-box {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; display: flex;
+      justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .link-text {
+      font-size: 12px; color: var(--gold-light); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .btn-copy {
+      background: var(--gold); color: #000; border: none; padding: 7px 12px;
+      border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; flex-shrink: 0;
+    }
+
+    .code-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--text-muted); padding: 4px 2px;
+    }
+    .code-val { color: #fff; font-weight: 800; letter-spacing: 1px; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+    .stat-val { font-size: 20px; font-weight: 800; color: #fff; }
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.green { color: var(--green); }
+
+    .claim-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn-claim {
+      background: var(--green); color: #000; border: none;
+      padding: 10px 16px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+
+    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    .reward-list { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 6px 14px; }
+    .reward-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .reward-item:last-child { border-bottom: none; }
+    .reward-title { font-size: 13px; font-weight: 700; }
+    .reward-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--bg-card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 12px; z-index: 50;
+    }
+    .nav-item {
+      text-align: center; text-decoration: none; color: var(--text-muted);
+      font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .nav-item.active { color: var(--gold); font-weight: 700; }
+    .nav-icon { font-size: 18px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">ai gong Affiliate</div>
+    <div class="tier-badge">PARTNER VIP</div>
+  </div>
+
+  <div class="container">
+    <div class="hero-banner">
+      <div class="hero-title">ชวนเพื่อนเปิดบัตร ai gong Card</div>
+      <div class="hero-sub">
+        รับค่าคอมมิชชันทันทีเมื่อเพื่อนสมัครและชำระค่าออกบัตร Virtual Card ($5–$10) รวมถึงส่วนแบ่งจากการใช้งานของเครือข่าย
+      </div>
+
+      <div class="link-box">
+        <div class="link-text" id="refLink">https://jeernanai.github.io/Aigong.card/card.html?ref=AIGONG888</div>
+        <button class="btn-copy" onclick="copyRefLink()">คัดลอกลิงก์</button>
+      </div>
+
+      <div class="code-row">
+        <span>รหัสผู้แนะนำ (Referral Code):</span>
+        <span class="code-val">AIGONG888</span>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">เพื่อนที่ชวนสำเร็จ (Referrals)</div>
+        <div class="stat-val" id="refCount">12 คน</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">บัตรที่ออกผ่านลิงก์</div>
+        <div class="stat-val gold" id="cardsIssued">15 ใบ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ค่าคอมมิชชันรอรับ (USDT)</div>
+        <div class="stat-val green" id="pendingReward">45.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">รายได้สะสมทั้งหมด (USDT)</div>
+        <div class="stat-val" id="totalReward">120.00</div>
+      </div>
+    </div>
+
+    <div class="claim-box">
+      <div>
+        <div style="font-size:12px; color:var(--text-muted);">พร้อมโอนเข้ากระเป๋าหลัก</div>
+        <div style="font-size:18px; font-weight:800; color:var(--green);">$<span id="claimableAmt">45.00</span> USDT</div>
+      </div>
+      <button class="btn-claim" onclick="claimCommission()">ถอนเข้ากระเป๋า</button>
+    </div>
+
+    <div class="section-title">ประวัติค่าคอมมิชชันล่าสุด</div>
+    <div class="reward-list" id="rewardList">
+      <div class="reward-item">
+        <div>
+          <div class="reward-title">เพื่อนออกบัตร Virtual Card ($10)</div>
+          <div class="reward-sub">รหัสสมาชิก •••• 3910 • สำเร็จ</div>
+        </div>
+        <div style="font-weight:800; color:var(--green);">+3.00 USDT</div>
+      </div>
+      <div class="reward-item">
+        <div>
+          <div class="reward-title">โบนัสยอดเติมเงินเครือข่าย</div>
+          <div class="reward-sub">รหัสสมาชิก •••• 7742 • สำเร็จ</div>
+        </div>
+        <div style="font-weight:800; color:var(--green);">+12.00 USDT</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="card.html" class="nav-item">
+      <span class="nav-icon">💳</span>
+      <span>บัตร (Card)</span>
+    </a>
+    <a href="buy-crypto.html" class="nav-item">
+      <span class="nav-icon">➕</span>
+      <span>เติม/ซื้อคริปโต</span>
+    </a>
+    <a href="off-ramp.html" class="nav-item">
+      <span class="nav-icon">💸</span>
+      <span>ถอนเงินบาท</span>
+    </a>
+    <a href="affiliate.html" class="nav-item active">
+      <span class="nav-icon">🎁</span>
+      <span>แนะนำเพื่อน</span>
+    </a>
+  </nav>
+
+  <script>
+    let pending = 45.00;
+    let total = 120.00;
+
+    function copyRefLink() {
+      const link = document.getElementById('refLink').textContent;
+      navigator.clipboard.writeText(link);
+      alert('คัดลอกลิงก์แนะนำเพื่อนเรียบร้อย:\n' + link);
+    }
+
+    function claimCommission() {
+      if (pending <= 0) return alert('ไม่มีค่าคอมมิชชันคงค้างให้ถอนในขณะนี้');
+      const claimed = pending;
+      pending = 0;
+      document.getElementById('pendingReward').textContent = pending.toFixed(2);
+      document.getElementById('claimableAmt').textContent = pending.toFixed(2);
+
+      const list = document.getElementById('rewardList');
+      const item = document.createElement('div');
+      item.className = 'reward-item';
+      item.innerHTML = `
+        <div>
+          <div class="reward-title">ถอนค่าคอมมิชชันเข้ากระเป๋า</div>
+          <div class="reward-sub">เมื่อสักครู่ • สำเร็จ</div>
+        </div>
+        <div style="font-weight:800; color:var(--gold);">-${claimed.toFixed(2)} USDT</div>
+      `;
+      list.prepend(item);
+      alert('โอนค่าคอมมิชชันจำนวน ' + claimed.toFixed(2) + ' USDT เข้ากระเป๋าหลักเรียบร้อยแล้ว!');
+    }
+  </script>
+</body>
+</html>
